@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tidebound Isles — a survival game</title>
+<style>
+  :root{
+    --lagoon:#0b3b3e; --teal:#17877b; --sea:#0f5e66; --sand:#e9d9a6; --drift:#8a6f4d;
+    --coral:#ff6b4a; --gold:#e8a33d; --ink:#10201f; --parch:#fff6dc; --panel:rgba(11,59,62,.88);
+    --panel2:rgba(16,32,31,.82); --line:rgba(233,217,166,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--lagoon)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--parch)}
+  #wrap{position:fixed;inset:0}
+  canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:absolute;pointer-events:none;z-index:5}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(2px)}
+  #stats{top:10px;left:10px;padding:8px 12px;min-width:250px}
+  .barRow{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}
+  .barRow .lbl{width:64px;flex:none;font-weight:600;letter-spacing:.02em}
+  .bar{flex:1;height:12px;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+  .bar>i{display:block;height:100%;border-radius:6px;transition:width .18s ease}
+  #hpBar>i{background:#e5484d} #huBar>i{background:#e8a33d} #stBar>i{background:#3fb97f}
+  .barRow .num{width:34px;text-align:right;font-variant-numeric:tabular-nums}
+  #clock{top:10px;left:50%;transform:translateX(-50%);padding:6px 16px;text-align:center;font-size:14px}
+  #clock .day{font-weight:700;font-size:15px}
+  #clock .phase{opacity:.85;font-size:12px}
+  #scoreLine{font-size:12px;opacity:.9}
+  #mapBox{top:10px;right:10px;padding:6px}
+  #mapBox canvas{display:block;border-radius:6px}
+  #mapBox .cap{text-align:center;font-size:11px;opacity:.8;margin-top:3px}
+  #quests{top:118px;left:10px;padding:8px 12px;max-width:280px;font-size:13px}
+  #quests h3{margin:0 0 4px;font-size:13px;color:var(--gold)}
+  #quests .q{margin:3px 0;line-height:1.35}
+  #quests .q.done{opacity:.55;text-decoration:line-through}
+  #quests .q .who{color:#7fd4c7}
+  #inv{bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px 8px;flex-wrap:wrap;justify-content:center;max-width:760px}
+  .chip{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:4px 8px;font-size:13px;white-space:nowrap}
+  .chip b{color:var(--gold);font-variant-numeric:tabular-nums}
+  .chip.zero{opacity:.38}
+  #prompt{bottom:122px;left:50%;transform:translateX(-50%);padding:7px 14px;font-size:14px;text-align:center;max-width:640px}
+  #prompt kbd{background:var(--sand);color:var(--ink);border-radius:4px;padding:1px 6px;font-weight:700;font-family:inherit}
+  #toasts{top:116px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center}
+  .toast{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:13px;animation:tin .25s ease}
+  @keyframes tin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  #craft{top:64px;right:10px;width:290px;padding:10px 12px;pointer-events:auto;display:none;max-height:calc(100% - 130px);overflow:auto}
+  #craft h3{margin:0 0 2px;font-size:15px}
+  #craft .sub{font-size:12px;opacity:.8;margin-bottom:8px}
+  .recipe{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid rgba(233,217,166,.16)}
+  .recipe .nm{font-weight:600;font-size:13px}
+  .recipe .cost{font-size:12px;opacity:.85}
+  .recipe .desc{font-size:11px;opacity:.7}
+  .recipe button{flex:none}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#14524e;color:var(--parch);padding:6px 12px}
+  button:hover{background:#1b6a64}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--coral);border-color:#ff8a70;color:#fff;font-weight:700}
+  button.primary:hover{background:#ff7d60}
+  #dialog{bottom:118px;left:50%;transform:translateX(-50%);width:520px;max-width:92vw;padding:12px 14px;pointer-events:auto;display:none}
+  #dialog .who{color:#7fd4c7;font-weight:700}
+  #dialog .txt{margin:6px 0 10px;line-height:1.45;font-size:14px}
+  #dialog .row{display:flex;gap:8px;flex-wrap:wrap}
+  .overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(11,59,62,.55),rgba(11,59,62,.82))}
+  .card{background:var(--parch);color:var(--ink);border-radius:14px;padding:26px 30px;max-width:600px;width:92vw;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+  .card h1{font-family:Georgia,"Times New Roman",serif;font-size:42px;margin:0 0 4px;color:var(--lagoon);line-height:1.05}
+  .card h1 em{color:var(--coral);font-style:normal}
+  .card .tag{font-size:15px;color:#4a3f2a;margin:0 0 14px;line-height:1.5}
+  .card .how{font-size:13.5px;line-height:1.65;color:#3d3524}
+  .card .how kbd{background:#e5d9b0;border:1px solid #c9b98a;border-radius:4px;padding:0 6px;font-weight:700;font-family:inherit}
+  .card .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .card .fine{font-size:12px;color:#6b5f45;margin-top:14px;line-height:1.5}
+  .card h2{font-family:Georgia,serif;font-size:26px;margin:0 0 6px;color:var(--lagoon)}
+  .card .big{font-size:15px;line-height:1.6;color:#3d3524}
+  .hidden{display:none !important}
+  #gather{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:150px;z-index:6;pointer-events:none}
+  #gather .gbar{height:8px;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+  #gather .gbar>i{display:block;height:100%;background:var(--gold)}
+  #gather .glbl{text-align:center;font-size:12px;margin-top:3px;text-shadow:0 1px 3px #000}
+  #muteBtn{position:absolute;right:10px;bottom:10px;z-index:7;pointer-events:auto}
+  #fpsTag{position:absolute;left:10px;bottom:10px;z-index:7;font-size:11px;opacity:.6;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){ .toast{animation:none} }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+
+  <div id="stats" class="hud panel">
+    <div class="barRow"><span class="lbl">Health</span><div class="bar" id="hpBar"><i style="width:100%"></i></div><span class="num" id="hpNum">100</span></div>
+    <div class="barRow"><span class="lbl">Hunger</span><div class="bar" id="huBar"><i style="width:100%"></i></div><span class="num" id="huNum">100</span></div>
+    <div class="barRow"><span class="lbl">Stamina</span><div class="bar" id="stBar"><i style="width:100%"></i></div><span class="num" id="stNum">100</span></div>
+    <div class="barRow" id="torchRow" style="display:none"><span class="lbl">Torch</span><div class="bar"><i id="torchFill" style="width:100%;background:#ff9a3d"></i></div><span class="num" id="torchNum">--</span></div>
+  </div>
+
+  <div id="clock" class="hud panel">
+    <div class="day" id="dayLbl">Day 1</div>
+    <div class="phase" id="phaseLbl">Morning</div>
+    <div id="scoreLine">Score 0</div>
+  </div>
+
+  <div id="mapBox" class="hud panel"><canvas id="map" width="180" height="120"></canvas><div class="cap">Isles chart</div></div>
+
+  <div id="quests" class="hud panel">
+    <h3>Quests</h3>
+    <div id="questList"><div class="q">Reach the shore camp and gather wood.</div></div>
+  </div>
+
+  <div id="inv" class="hud panel"></div>
+  <div id="prompt" class="hud panel hidden"></div>
+  <div id="toasts" class="hud"></div>
+
+  <div id="craft" class="hud panel">
+    <h3>Craft and build</h3>
+    <div class="sub">A recipe appears once you hold one of its materials.</div>
+    <div id="recipeList"></div>
+  </div>
+
+  <div id="dialog" class="hud panel">
+    <div class="who" id="dlgWho">Mara</div>
+    <div class="txt" id="dlgTxt"></div>
+    <div class="row" id="dlgBtns"></div>
+  </div>
+
+  <div id="gather" class="hidden"><div class="gbar"><i id="gatherFill" style="width:0%"></i></div><div class="glbl" id="gatherLbl">Gathering</div></div>
+
+  <button id="muteBtn" type="button" aria-label="Mute sound">Sound: on</button>
+  <div id="fpsTag"></div>
+
+  <div id="title" class="overlay">
+    <div class="card">
+      <h1>Tidebound <em>Isles</em></h1>
+      <p class="tag">Shipwrecked between three isles. No signal fire will save you here: the way home is a ship you build yourself, from wood, iron pulled out of a dark cave, and a sail sewn by the one other soul on these waters.</p>
+      <div class="how">
+        <b>Move</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows &nbsp; <b>Gather / talk</b> <kbd>E</kbd> (hold to gather) &nbsp; <b>Attack</b> click or <kbd>Space</kbd> (aims at the mouse)<br>
+        <b>Craft</b> <kbd>Q</kbd> &nbsp; <b>Torch</b> <kbd>F</kbd> &nbsp; <b>Board raft</b> <kbd>R</kbd> &nbsp; <b>Sleep at fire</b> <kbd>Z</kbd> &nbsp; <b>Pause</b> <kbd>Esc</kbd><br>
+        Sail to Ore Isle for iron, dive into its cave with a torch, find Mara on Green Isle. Beware wolves after dark, bats in the deep, and sharks in open water.
+      </div>
+      <div class="row">
+        <button id="playBtn" class="primary" type="button">Wash ashore</button>
+        <button id="howBtn" type="button">How to win</button>
+      </div>
+      <p class="fine" id="bestLine">Best score on this machine: 0. The ship needs 10 metal, 20 wood and 1 sailcloth, built at the Home dock.</p>
+    </div>
+  </div>
+
+  <div id="howto" class="overlay hidden">
+    <div class="card">
+      <h2>How to win</h2>
+      <p class="big">1. Gather wood, stone and vines on Home Isle and craft an axe, a spear and a raft.<br>
+      2. Sail east to Ore Isle. Craft a pickaxe, light a torch, mine iron in the cave. Smelt it at a forge.<br>
+      3. Sail south to Green Isle and find Mara. Feed her, then finish her three quests: she pays in sailcloth, metal and a chart of the isles.<br>
+      4. Build the escape ship at the Home dock: 10 metal, 20 wood, 1 sailcloth. Sail home.</p>
+      <div class="row"><button id="howClose" class="primary" type="button">Back</button></div>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="card">
+      <h2>Paused</h2>
+      <p class="big">The isles wait. Your run is kept in this tab.</p>
+      <div class="row">
+        <button id="resumeBtn" class="primary" type="button">Resume</button>
+        <button id="quitBtn" type="button">Quit to title</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="card">
+      <h2 id="overTitle">The tide took you</h2>
+      <p class="big" id="overText"></p>
+      <div class="row">
+        <button id="againBtn" class="primary" type="button">Wash ashore again</button>
+        <button id="overTitle2" type="button">Title screen</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

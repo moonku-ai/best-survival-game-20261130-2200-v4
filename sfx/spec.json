@@ -1,0 +1,10 @@
+{"sounds": [
+ {"name": "chop", "want": "an axe chopping wood, one clean chop"},
+ {"name": "mine", "want": "a pickaxe striking rock, one metallic clink"},
+ {"name": "splash", "want": "a splash of water, oar dipping into sea"},
+ {"name": "eat", "want": "a person eating, one bite, soft"},
+ {"name": "hurt", "want": "a dull thud of a person being hit, short"},
+ {"name": "craft", "want": "wood being hammered, three quick knocks"},
+ {"name": "quest", "want": "a short marimba chime figure, quest complete"},
+ {"name": "win", "want": "a short fanfare on a marimba, victory"}
+]}

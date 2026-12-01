@@ -1,0 +1,132 @@
+{
+ "theme": null,
+ "format": "ogg",
+ "formats": [
+  "ogg"
+ ],
+ "sounds": [
+  {
+   "name": "chop",
+   "file": "chop.ogg",
+   "files": [
+    "chop.ogg"
+   ],
+   "sound": "knife/chop",
+   "dur_s": 0.595,
+   "lufs_max": -19.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "mine",
+   "file": "mine.ogg",
+   "files": [
+    "mine.ogg"
+   ],
+   "sound": "waves/rocks",
+   "dur_s": 20.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "splash",
+   "file": "splash.ogg",
+   "files": [
+    "splash.ogg"
+   ],
+   "sound": "water/plop",
+   "dur_s": 1.294,
+   "lufs_max": -15.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 3,
+    "recording": "recording 3 of 3"
+   }
+  },
+  {
+   "name": "eat",
+   "file": "eat.ogg",
+   "files": [
+    "eat.ogg"
+   ],
+   "sound": "person/fall",
+   "dur_s": 1.912,
+   "lufs_max": -15.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "hurt",
+   "file": "hurt.ogg",
+   "files": [
+    "hurt.ogg"
+   ],
+   "sound": "hit/drop",
+   "dur_s": 0.204,
+   "lufs_max": -20.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "craft",
+   "file": "craft.ogg",
+   "files": [
+    "craft.ogg"
+   ],
+   "sound": "hammer/nail",
+   "dur_s": 2.189,
+   "lufs_max": -19.1,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "quest",
+   "file": "quest.ogg",
+   "files": [
+    "quest.ogg"
+   ],
+   "sound": "win/fanfare",
+   "dur_s": 2.902,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "C5"
+  },
+  {
+   "name": "win",
+   "file": "win.ogg",
+   "files": [
+    "win.ogg"
+   ],
+   "sound": "win/fanfare",
+   "dur_s": 2.903,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "C5"
+  }
+ ]
+}
